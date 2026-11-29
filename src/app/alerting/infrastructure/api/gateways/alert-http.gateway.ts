@@ -5,12 +5,18 @@ import { API_CONFIG } from '../../../../api.config';
 import { AlertGateway } from './alert.gateway';
 import { AlertPageResource } from '../../../interfaces/rest/resources/alert-page.resource';
 import { DailyAlertSummaryResource } from '../../../interfaces/rest/resources/daily-alert-summary.resource';
+import { AlertActionResource } from '../../../interfaces/rest/resources/alert-action.resource';
 
 @Injectable({ providedIn: 'root' })
 export class AlertHttpGateway implements AlertGateway {
   private readonly baseUrl = API_CONFIG.baseUrl + '/v1';
 
   constructor(private readonly http: HttpClient) {}
+
+  /** EXP-01: 201 records the action, 404 unknown or foreign alert, 409 already recorded. */
+  recordAlertAction(alertId: string): Observable<AlertActionResource> {
+    return this.http.post<AlertActionResource>(`${this.baseUrl}/alerts/${alertId}/actions`, null);
+  }
 
   getAlerts(page: number, size: number, status?: string[]): Observable<AlertPageResource> {
     const params = this.alertPageParams(page, size, status);

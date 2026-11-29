@@ -33,7 +33,13 @@
       "status": "STATUS"
     },
     "empty": "No alerts found",
-    "noSpace": "-"
+    "noSpace": "-",
+    "recommendation": {
+      "label": "What to do now",
+      "done": "I did it",
+      "recorded": "Action recorded at {{time}}",
+      "error": "The action could not be recorded. Please try again."
+    }
   },
   "alertCard": {
     "thresholdLabel": "Threshold",

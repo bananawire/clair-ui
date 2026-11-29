@@ -48,6 +48,8 @@ import { REPORT_QUERY_SERVICE } from './analytics/domain/services/report-query-s
 import { ReportQueryServiceImpl } from './analytics/application/internal/queryservices/report-query-service.impl';
 import { ALERT_QUERY_SERVICE } from './alerting/domain/services/alert-query-service';
 import { AlertQueryServiceImpl } from './alerting/application/internal/queryservices/alert-query-service.impl';
+import { ALERT_COMMAND_SERVICE } from './alerting/domain/services/alert-command-service';
+import { AlertCommandServiceImpl } from './alerting/application/internal/commandservices/alert-command-service.impl';
 import { NOTIFICATION_QUERY_SERVICE } from './notifications/domain/services/notification-query-service';
 import { NotificationQueryServiceImpl } from './notifications/application/internal/queryservices/notification-query-service.impl';
 import { NOTIFICATION_GATEWAY } from './notifications/infrastructure/api/gateways/notification.gateway';
@@ -67,6 +69,7 @@ export const appConfig: ApplicationConfig = {
     { provide: AUTH_QUERY_SERVICE, useClass: AuthQueryServiceImpl },
     { provide: ANALYTICS_OVERVIEW_QUERY_SERVICE, useClass: AnalyticsOverviewQueryServiceImpl },
     { provide: ALERT_QUERY_SERVICE, useClass: AlertQueryServiceImpl },
+    { provide: ALERT_COMMAND_SERVICE, useClass: AlertCommandServiceImpl },
     { provide: NOTIFICATION_QUERY_SERVICE, useClass: NotificationQueryServiceImpl },
     { provide: DEVICE_QUERY_SERVICE, useClass: DeviceQueryServiceImpl },
     { provide: DEVICE_COMMAND_SERVICE, useClass: DeviceCommandServiceImpl },
