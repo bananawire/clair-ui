@@ -84,6 +84,15 @@
       "title": "AIR QUALITY INDEX",
       "noMeasurements": "No measurements"
     },
+    "statusIndicator": {
+      "aria": "Air status",
+      "legendTitle": "Air status legend",
+      "good": "Good",
+      "moderate": "Moderate",
+      "bad": "Poor",
+      "noData": "No data",
+      "range": { "good": "AQI 0–50", "moderate": "AQI 51–100", "bad": "AQI > 100", "noData": "" }
+    },
     "metricCard": {
       "deltaNull": "N/A"
     },

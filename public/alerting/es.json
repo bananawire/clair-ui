@@ -33,7 +33,13 @@
       "status": "ESTADO"
     },
     "empty": "No se encontraron alertas",
-    "noSpace": "-"
+    "noSpace": "-",
+    "recommendation": {
+      "label": "Qué hacer ahora",
+      "done": "Ya lo hice",
+      "recorded": "Acción registrada a las {{time}}",
+      "error": "No se pudo registrar la acción. Inténtalo de nuevo."
+    }
   },
   "alertCard": {
     "thresholdLabel": "Umbral",

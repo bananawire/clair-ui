@@ -25,6 +25,8 @@ export const alertResponseResourceToDomain = (resource: AlertResponseResource): 
     occurredAt: resource.occurredAt,
     resolvedAt: resource.resolvedAt,
     createdAt: resource.createdAt,
+    recommendation: resource.recommendation ?? null,
+    actionRecordedAt: resource.actionRecordedAt ?? null,
   });
 };
 

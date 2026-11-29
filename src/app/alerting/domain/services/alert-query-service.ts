@@ -26,6 +26,10 @@ export type Alert = Readonly<{
   occurredAt: string;
   resolvedAt: string | null;
   createdAt: string;
+  /** EXP-01 recommendation; null for the control variant. */
+  recommendation: string | null;
+  /** When the account confirmed it acted on the recommendation. */
+  actionRecordedAt: string | null;
 }>;
 
 export type AlertPage = Readonly<{
