@@ -84,6 +84,15 @@
       "title": "ÍNDICE DE CALIDAD DEL AIRE",
       "noMeasurements": "No hay mediciones"
     },
+    "statusIndicator": {
+      "aria": "Estado del aire",
+      "legendTitle": "Leyenda del estado del aire",
+      "good": "Bueno",
+      "moderate": "Moderado",
+      "bad": "Malo",
+      "noData": "Sin datos",
+      "range": { "good": "ICA 0–50", "moderate": "ICA 51–100", "bad": "ICA > 100", "noData": "" }
+    },
     "metricCard": {
       "deltaNull": "N/A"
     },

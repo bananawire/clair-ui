@@ -24,7 +24,8 @@
         </div>
 
         <!-- Table -->
-        <app-alert-table [alerts]="currentAlerts" [loading]="loadingAlerts"></app-alert-table>
+        <app-alert-table [alerts]="currentAlerts" [loading]="loadingAlerts"
+          [pendingActionIds]="pendingActionIds" (actionDone)="recordAction($event)"></app-alert-table>
 
         <!-- Pagination -->
         <nav class="pagination-bar" *ngIf="showPagination" [attr.aria-label]="'alerts.pagination.navAria' | translate">

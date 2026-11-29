@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,6 +16,9 @@ import { AlertStatusBadgeComponent } from '../alert-status-badge/alert-status-ba
 export class AlertTableComponent {
   @Input() alerts: readonly Alert[] | null = null;
   @Input() loading = false;
+  /** Alerts whose "Ya lo hice" request is in flight, so the button cannot be pressed twice. */
+  @Input() pendingActionIds: ReadonlySet<string> = new Set();
+  @Output() actionDone = new EventEmitter<Alert>();
 
   formatTime(iso: string): string {
     const d = new Date(iso);

@@ -15,4 +15,7 @@ export interface AlertResponseResource {
   readonly occurredAt: string;
   readonly resolvedAt: string | null;
   readonly createdAt: string;
+  /** EXP-01: only present for accounts in variant B. */
+  readonly recommendation?: string | null;
+  readonly actionRecordedAt?: string | null;
 }

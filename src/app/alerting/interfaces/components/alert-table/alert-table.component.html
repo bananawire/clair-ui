@@ -7,7 +7,8 @@
     <span class="col time">{{ 'alertTable.header.time' | translate }}</span>
     <span class="col status">{{ 'alertTable.header.status' | translate }}</span>
   </div>
-  <div class="table-row" *ngFor="let alert of alerts">
+  <ng-container *ngFor="let alert of alerts">
+  <div class="table-row" [class.has-recommendation]="alert.recommendation">
     <span class="col id" [title]="alert.deviceName || ''">{{ displayDevice(alert) }}</span>
     <span class="col severity"><app-alert-severity-badge [severity]="alert.severity"></app-alert-severity-badge></span>
     <span class="col space">{{ alert.spaceName ?? ('alertTable.noSpace' | translate) }}</span>
@@ -15,6 +16,26 @@
     <span class="col time">{{ formatTime(alert.occurredAt) }}</span>
     <span class="col status"><app-alert-status-badge [status]="alert.status"></app-alert-status-badge></span>
   </div>
+  <!-- EXP-01 treatment: the backend only sends a recommendation to accounts in variant B. -->
+  <div class="recommendation-row" *ngIf="alert.recommendation" data-testid="alert-recommendation">
+    <mat-icon class="recommendation-icon" aria-hidden="true">tips_and_updates</mat-icon>
+    <div class="recommendation-text">
+      <span class="recommendation-label">{{ 'alertTable.recommendation.label' | translate }}</span>
+      <span>{{ alert.recommendation }}</span>
+    </div>
+    <span class="action-done" *ngIf="alert.actionRecordedAt; else actionButton" data-testid="alert-action-recorded">
+      <mat-icon aria-hidden="true">check_circle</mat-icon>
+      {{ 'alertTable.recommendation.recorded' | translate: { time: formatTime(alert.actionRecordedAt) } }}
+    </span>
+    <ng-template #actionButton>
+      <button type="button" class="action-btn" data-testid="alert-action-button"
+        [disabled]="pendingActionIds.has(alert.id.value)"
+        (click)="actionDone.emit(alert)">
+        {{ 'alertTable.recommendation.done' | translate }}
+      </button>
+    </ng-template>
+  </div>
+  </ng-container>
 </div>
 
 <div class="table-empty" *ngIf="!loading && (!alerts || alerts.length === 0)">
