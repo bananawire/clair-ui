@@ -1,5 +1,7 @@
 import { Inject } from '@angular/core';
 import { ALERT_QUERY_SERVICE, AlertQueryService } from '../../../domain/services/alert-query-service';
+import { ALERT_COMMAND_SERVICE, AlertCommandService } from '../../../domain/services/alert-command-service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -33,6 +35,7 @@ export class AlertsPageComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   constructor(@Inject(ALERT_QUERY_SERVICE) private readonly alertQueryService: AlertQueryService,
+    @Inject(ALERT_COMMAND_SERVICE) private readonly alertCommandService: AlertCommandService,
     private readonly cdr: ChangeDetectorRef,
     private readonly translate: TranslateService
   ) {}
@@ -130,6 +133,53 @@ export class AlertsPageComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         },
       });
+  }
+
+  /** Alerts whose "Ya lo hice" request has not answered yet. */
+  pendingActionIds: ReadonlySet<string> = new Set();
+
+  /** EXP-01: records that the account followed the recommendation, then shows it as done. */
+  recordAction(alert: Alert): void {
+    const id = alert.id.value;
+    if (this.pendingActionIds.has(id)) return;
+    this.pendingActionIds = new Set([...this.pendingActionIds, id]);
+    this.cdr.markForCheck();
+
+    this.alertCommandService.handleRecordAction(alert.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (action) => {
+          this.markActionRecorded(id, action.recordedAt);
+          this.finishPending(id);
+        },
+        error: (err: HttpErrorResponse) => {
+          if (err.status === 409) {
+            // Already recorded from another tab or device: reload to show the stored time.
+            this.loadAlertsForTab();
+          } else {
+            console.error(this.translate.instant('alertTable.recommendation.error'), err);
+            this.errorAlerts = this.translate.instant('alertTable.recommendation.error');
+          }
+          this.finishPending(id);
+        },
+      });
+  }
+
+  private markActionRecorded(alertId: string, recordedAt: string): void {
+    const page = this.activeTab === 'active' ? this.activeAlertsPage : this.historyAlertsPage;
+    if (!page) return;
+    this.setAlertsPage({
+      ...page,
+      content: page.content.map((a) =>
+        a.id.value === alertId ? Object.freeze({ ...a, actionRecordedAt: recordedAt }) : a),
+    });
+  }
+
+  private finishPending(alertId: string): void {
+    const next = new Set(this.pendingActionIds);
+    next.delete(alertId);
+    this.pendingActionIds = next;
+    this.cdr.markForCheck();
   }
 
   private setAlertsPage(page: AlertPage): void {

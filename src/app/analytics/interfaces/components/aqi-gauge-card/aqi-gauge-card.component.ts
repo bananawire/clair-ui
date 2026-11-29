@@ -1,20 +1,20 @@
 import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { getAqiColor, getProgressOffset, formatDelta } from '../../rest/transform/analytics-page.transform';
+import { AirStatusIndicatorComponent } from '../air-status-indicator/air-status-indicator.component';
 
 @Component({
   selector: 'app-aqi-gauge-card',
   standalone: true,
-  imports: [CommonModule, MatIconModule, TranslatePipe],
+  imports: [CommonModule, MatIconModule, TranslatePipe, AirStatusIndicatorComponent],
   template: `
     <div class="kpi-card aqi-card" [class.selected]="isSelected" (click)="cardClick.emit()">
       <div class="kpi-header">
         <span class="kpi-title">{{ 'analytics.aqiGauge.title' | translate }}</span>
-        <span class="status-badge" [style.background-color]="aqiColor" [style.color]="'#000'">
-          {{ category | uppercase }}
-        </span>
+        <app-air-status-indicator [value]="numericValue" [labeled]="labeled"></app-air-status-indicator>
       </div>
 
       <div class="aqi-gauge-container">
@@ -28,6 +28,9 @@ import { getAqiColor, getProgressOffset, formatDelta } from '../../rest/transfor
           <span class="aqi-number">{{ value }}</span>
         </div>
       </div>
+
+      <app-air-status-indicator *ngIf="labeled" class="legend-only" [value]="numericValue" [labeled]="true"
+        [showLegend]="true" [showStatus]="false"></app-air-status-indicator>
 
       <div class="kpi-footer">
         <div class="trend-delta" [class.negative]="!isDeltaPositive">
@@ -50,6 +53,19 @@ export class AqiGaugeCardComponent {
   @Output() cardClick = new EventEmitter<void>();
 
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router, { optional: true });
+
+  get numericValue(): number | null {
+    return typeof this.value === 'number' ? this.value : null;
+  }
+
+  /**
+   * EXP-03 runs as a 5-second test outside production, so the dashboard always shows the labeled
+   * indicator. `?exp03=A` renders the color-only control to capture the test stimulus.
+   */
+  get labeled(): boolean {
+    return this.router?.routerState.snapshot.root.queryParamMap.get('exp03') !== 'A';
+  }
 
   get aqiColor(): string {
     return getAqiColor(typeof this.value === 'number' ? this.value : null);
